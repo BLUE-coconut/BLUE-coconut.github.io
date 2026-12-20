@@ -40,10 +40,10 @@ const barStyle = computed(() => ({
 .reading-progress__bar {
   height: 100%;
   width: 100%;
-  background: linear-gradient(90deg, var(--brand-primary, #3498db), var(--brand-primary-dark, #2980b9));
+  background: var(--brand-primary);
   transform-origin: left center;
   transform: scaleX(0);
   transition: transform 0.1s linear;
-  box-shadow: 0 1px 4px rgba(52, 152, 219, 0.4);
+  box-shadow: var(--shadow-progress);
 }
 </style>

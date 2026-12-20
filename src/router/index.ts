@@ -52,7 +52,11 @@ const router = createRouter({
   scrollBehavior(to, from, savedPosition) {
     if (savedPosition) return savedPosition
     if (to.hash) {
-      return { el: to.hash, behavior: 'smooth', top: 80 }
+      return {
+        el: to.hash,
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        top: 24,
+      }
     }
     if (to.path !== from.path) return { top: 0 }
     return undefined

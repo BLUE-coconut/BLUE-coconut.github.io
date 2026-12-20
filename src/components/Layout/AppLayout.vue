@@ -14,6 +14,7 @@ import AppHeader from './AppHeader.vue'
 <style scoped>
 .app-layout {
   min-height: 100vh;
+  min-height: 100svh;
   display: flex;
   flex-direction: column;
 }
@@ -23,9 +24,10 @@ import AppHeader from './AppHeader.vue'
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   width: 100%;
-  padding: clamp(8px, 1.2vw, 16px) clamp(12px, 3vw, 40px) clamp(14px, 2vw, 26px);
+  min-width: 0;
+  padding: 24px var(--page-gutter) 32px;
   margin: 0;
 }
 
@@ -33,7 +35,7 @@ import AppHeader from './AppHeader.vue'
 @media (max-width: 768px) {
   .main-content {
     justify-content: flex-start;
-    padding: 10px 12px 18px;
+    padding: 16px var(--page-gutter) 24px;
   }
 }
 </style>

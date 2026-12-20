@@ -31,6 +31,13 @@ export interface BlogPost {
   id: string
   /** 所属分类 id，对应 Category.id */
   categoryId: string
+  /** 页脚栏目名称，默认使用分类名，独立于检索用的 tags */
+  column?: string
+  /** 刊号和标题内需要斜体突出显示的词 */
+  issue?: string
+  highlight?: string
+  /** 列表题图在 4 × 3 插图表中的序号，从 0 开始 */
+  illustration?: number
   /** 博客标题 */
   title: string
   /** 博客摘要/描述 */

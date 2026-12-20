@@ -2,11 +2,7 @@
   <nav class="breadcrumb" aria-label="breadcrumb">
     <router-link to="/blog" class="breadcrumb__link">Blogs</router-link>
     <span class="breadcrumb__sep">/</span>
-    <router-link
-      v-if="category"
-      :to="`/blog/${category.id}`"
-      class="breadcrumb__link"
-    >
+    <router-link v-if="category" :to="`/blog/${category.id}`" class="breadcrumb__link">
       {{ category.name }}
     </router-link>
     <span v-if="postTitle" class="breadcrumb__sep">/</span>
@@ -29,36 +25,25 @@ const category = computed(() => getCategory(props.categoryId))
 <style scoped>
 .breadcrumb {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  color: #a3a3a3;
-  margin-bottom: 32px;
   flex-wrap: wrap;
-  letter-spacing: 0.02em;
+  align-items: baseline;
+  gap: 6px 10px;
+  margin-bottom: 24px;
+  font-size: 0.875rem;
 }
-
 .breadcrumb__link {
-  color: #737373;
-  text-decoration: none;
-  padding: 2px 0;
-  border-bottom: 1px solid transparent;
-  transition: color 0.2s ease, border-color 0.2s ease;
+  padding-block: 4px;
+  color: var(--text-secondary);
 }
-
 .breadcrumb__link:hover {
-  color: #0a0a0a;
-  border-bottom-color: #0a0a0a;
+  color: var(--brand-primary);
+  text-decoration: underline;
 }
-
 .breadcrumb__sep {
-  color: #d4d4d4;
-  user-select: none;
+  color: var(--text-muted);
 }
-
 .breadcrumb__current {
-  color: #0a0a0a;
-  font-weight: 500;
-  word-break: break-word;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
 }
 </style>

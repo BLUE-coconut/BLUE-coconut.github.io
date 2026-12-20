@@ -1,227 +1,182 @@
 <template>
-  <div class="my-box">
-    <div class="container">
-      <!-- Hero：仅文字，无装饰 -->
-      <header class="hero">
-        <h1 class="hero__title">Blogs</h1>
-        <p class="hero__subtitle">
-          {{ subtitle }}
-        </p>
-      </header>
-
-      <!-- 文本分类导航：无颜色、无emoji，仅文字+分隔点 -->
-      <nav class="topics" aria-label="Topics">
-        <router-link to="/blog" class="topics__item topics__item--active">
-          All
-        </router-link>
-        <span class="topics__sep" aria-hidden="true">·</span>
+  <div class="blog-page">
+    <BlogCard v-if="featured" :post="featured" featured />
+    <div class="archive-bar">
+      <nav aria-label="文章分类" class="topics">
+        <router-link to="/blog">全部文章</router-link>
         <router-link
           v-for="category in sortedCategories"
           :key="category.id"
           :to="`/blog/${category.id}`"
-          class="topics__item"
+          >{{ category.name }}</router-link
         >
-          {{ category.name }}
-        </router-link>
       </nav>
-
-      <!-- 细线分隔 -->
-      <hr class="divider" />
-
-      <!-- 最新文章：双列网格 -->
-      <section class="latest">
-        <h2 class="latest__heading">Latest</h2>
-        <div class="latest__grid">
-          <BlogCard
-            v-for="post in sortedPosts"
-            :key="post.id"
-            :post="post"
-          />
-        </div>
-      </section>
+      <label class="search">
+        <svg
+          width="19"
+          height="19"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          aria-hidden="true"
+        >
+          <circle cx="8" cy="8" r="6.25" />
+          <path d="m13 13 5 5" />
+        </svg>
+        <input
+          type="search"
+          aria-label="搜索文章"
+          placeholder="搜索文章"
+          :value="query"
+          @input="search"
+        />
+      </label>
     </div>
+    <section class="archive" aria-label="文章列表">
+      <BlogCard v-for="post in list" :key="post.id" :post="post" />
+    </section>
+    <p v-if="!list.length && !featured" class="empty" role="status">
+      没有找到匹配的文章。<router-link to="/blog">查看全部文章 →</router-link>
+    </p>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { categories, posts } from '@/blogs'
+import { useRoute, useRouter } from 'vue-router'
+import { categories, getAllPostsSorted, getColumn, getPostsByCategory } from '@/blogs'
 import BlogCard from './components/BlogCard.vue'
-
-const sortedCategories = computed(() =>
-  [...categories].sort((a, b) => a.order - b.order),
-)
-
-const sortedPosts = computed(() =>
-  [...posts].sort((a, b) => b.updateTime.localeCompare(a.updateTime)),
-)
-
-// Hero 副标题：根据文章数量动态生成
-const subtitle = computed(() => {
-  const count = sortedPosts.value.length
-  return `${count} selected writings on AI, LLM, Reinforcement Learning, development, and English learning.`
+const props = defineProps<{ categoryId?: string }>()
+const route = useRoute()
+const router = useRouter()
+const sortedCategories = [...categories].sort((a, b) => a.order - b.order)
+const query = computed(() => String(route.query.q ?? ''))
+function search(event: Event) {
+  const q = (event.target as HTMLInputElement).value
+  router.replace({ query: { ...route.query, q: q || undefined } })
+}
+const matches = computed(() => {
+  const posts = props.categoryId ? getPostsByCategory(props.categoryId) : getAllPostsSorted()
+  const term = query.value.trim().toLowerCase()
+  return posts.filter((post) =>
+    [post.title, post.description, getColumn(post), ...(post.tags ?? [])]
+      .join(' ')
+      .toLowerCase()
+      .includes(term),
+  )
 })
+const featured = computed(() =>
+  !props.categoryId && !query.value.trim() ? matches.value[0] : undefined,
+)
+const list = computed(() => (featured.value ? matches.value.slice(1) : matches.value))
 </script>
 
 <style scoped>
-/* ===== 容器（沿用全站风格） ===== */
-.my-box {
-  height: fit-content;
-  width: 100%;
-  padding: 0;
-}
-
-.my-box .container {
-  width: min(1200px, 100%);
-  max-width: 1200px;
-  margin: 0 auto;
-  position: relative;
-  padding: clamp(40px, 5vw, 72px) clamp(28px, 4vw, 56px);
-  border-radius: 30px;
-  background: rgba(255, 255, 255, 1);
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-}
-
-/* ===== Hero ===== */
-.hero {
-  margin-bottom: 48px;
-}
-
-.hero__title {
-  /* 杂志风：大字 + 紧字重 + 字母压缩 */
-  font-size: clamp(48px, 6vw, 72px);
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  line-height: 1;
-  color: #0a0a0a;
-  margin: 0 0 16px;
-}
-
-.hero__subtitle {
-  font-size: clamp(15px, 1.4vw, 18px);
-  color: #525252;
-  line-height: 1.5;
-  margin: 0;
-  max-width: 560px;
-  font-weight: 400;
-}
-
-/* ===== Topics 文本导航 ===== */
-.topics {
+.archive-bar,
+.topics,
+.search {
   display: flex;
   align-items: center;
+}
+.archive-bar {
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.featured + .archive-bar {
+  border-top: 1.5px solid var(--text-primary);
+}
+.topics {
+  gap: clamp(18px, 2.6vw, 38px);
   flex-wrap: wrap;
-  gap: 6px 14px;
-  margin-bottom: 32px;
-  font-size: 14px;
 }
-
-.topics__item {
-  /* 纯文本导航：仅颜色和下划线变化 */
-  color: #737373;
-  text-decoration: none;
-  padding: 4px 0;
-  letter-spacing: 0.01em;
-  position: relative;
-  transition: color 0.2s ease;
-}
-
-.topics__item:hover {
-  color: #0a0a0a;
-}
-
-.topics__item--active {
-  color: #0a0a0a;
+.topics a {
+  padding: 20px 0 17px;
+  border-bottom: 3px solid transparent;
+  color: var(--text-secondary);
   font-weight: 500;
 }
-
-/* active 状态：底部 2px 黑色短线 */
-.topics__item--active::after {
+.topics :is(a:hover, .router-link-exact-active) {
+  color: var(--brand-primary);
+  border-color: currentColor;
+}
+.topics .router-link-exact-active {
+  font-weight: 650;
+}
+.search {
+  gap: 10px;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border);
+  padding: 5px 0;
+}
+.search:focus-within {
+  border-color: var(--brand-primary);
+}
+.search:focus-within {
+  box-shadow: 0 1px var(--brand-primary);
+}
+.search input {
+  background: none;
+  color: var(--text-primary);
+  border: 0;
+  width: 136px;
+  outline: none;
+  padding: 0;
+  font-size: 15px;
+}
+.archive {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 6%;
+}
+.archive .entry {
+  position: relative;
+  border-bottom: 1px solid var(--border);
+}
+.archive .entry:nth-child(odd)::after {
   content: '';
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -2px;
-  height: 2px;
-  background: #0a0a0a;
+  top: 32px;
+  bottom: 32px;
+  right: -6.38%;
+  border-right: 1px solid var(--border);
 }
-
-.topics__sep {
-  color: #d4d4d4;
-  user-select: none;
+.empty {
+  padding: 64px 0;
+  text-align: center;
 }
-
-/* ===== 分隔线 ===== */
-.divider {
-  border: none;
-  border-top: 1px solid #e5e5e5;
-  margin: 0 0 40px;
-}
-
-/* ===== Latest 网格 ===== */
-.latest {
-  margin-bottom: 24px;
-}
-
-.latest__heading {
-  font-size: 12px;
-  font-weight: 500;
-  color: #a3a3a3;
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
-  margin: 0 0 28px;
-}
-
-.latest__grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 48px 40px;
-}
-
-/* ===== 响应式 ===== */
-@media (max-width: 1024px) {
-  .my-box .container {
-    padding: 36px 28px;
-  }
-  .latest__grid {
-    gap: 40px 32px;
-  }
-}
-
-@media (max-width: 768px) {
-  .my-box .container {
-    padding: 28px 20px;
-    border-radius: 20px;
-  }
-  .hero {
-    margin-bottom: 36px;
-  }
-  .hero__title {
-    font-size: 44px;
-  }
+@media (max-width: 1050px) {
   .topics {
-    font-size: 13px;
-    gap: 6px 12px;
+    gap: 0 18px;
+    font-size: 15px;
   }
-  .latest__grid {
-    grid-template-columns: 1fr;
-    gap: 32px;
+  .search input {
+    width: 105px;
   }
 }
-
-@media (max-width: 480px) {
-  .my-box .container {
-    padding: 24px 16px;
-    border-radius: 18px;
+@media (max-width: 900px) {
+  .archive {
+    grid-template-columns: 1fr;
   }
-  .hero__title {
-    font-size: 36px;
+  .archive .entry:nth-child(odd)::after {
+    display: none;
   }
-  .divider {
-    margin-bottom: 28px;
+  .archive-bar {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 0;
   }
-  .latest__heading {
-    margin-bottom: 20px;
+  .topics a {
+    padding: 7px 0 4px;
+  }
+  .search {
+    border-bottom: 0;
+  }
+  .search input {
+    flex: 1;
+    font-size: 16px;
   }
 }
 </style>

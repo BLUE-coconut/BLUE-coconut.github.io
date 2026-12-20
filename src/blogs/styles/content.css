@@ -1,62 +1,54 @@
-/**
- * 文章正文排版（Vue 端使用）
- *
- * 设计原则：
- *   - 与 HTML 自包含样式视觉完全一致
- *   - 黑白灰为主，仅品牌蓝作为章节标识和强调
- *   - 段落舒展，行高 1.8+，字号 16px
- *
- * 注意：本文件不应加 scoped，由 BlogPostView.vue 通过 @import 引入
- *       或由 src/main.ts 全局引入，确保 v-html 注入的内容也能命中样式。
- */
-
-@import './tokens.css';
-
+/* 网站文章共享排版，作用域限于 v-html 注入的正文。 */
 .post-content {
-  font-family: 'Century Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-body);
   color: var(--text-primary);
-  line-height: 1.8;
-  font-size: 16px;
-  word-wrap: break-word;
-  overflow-wrap: break-word;
+  line-height: 1.88;
+  font-size: 17px;
+  overflow-wrap: anywhere;
 }
-
-.post-content h1 {
-  font-size: 32px;
-  font-weight: 700;
-  color: var(--text-primary);
-  margin: 0 0 24px;
-  letter-spacing: -0.02em;
-  line-height: 1.25;
+.post-content :is(h2, h3) {
+  text-wrap: balance;
 }
-
 .post-content h2 {
-  /* 章节标题：紧字重 + 蓝色左竖条 */
-  font-size: 26px;
-  font-weight: 700;
-  color: var(--text-primary);
-  margin: 56px 0 20px;
-  padding-left: 14px;
-  border-left: 4px solid var(--brand-primary);
-  line-height: 1.3;
-  letter-spacing: -0.015em;
-  scroll-margin-top: calc(var(--header-height) + 16px);
+  border-top: 1px solid var(--border);
+  padding-top: 24px;
+  font: bold 29px/1.45 var(--journal-serif);
+  margin: 48px 0 18px;
 }
-
+.post-content .number {
+  font: italic bold 1.15em/1 var(--journal-serif);
+  color: var(--brand-primary);
+}
 .post-content h3 {
-  font-size: 20px;
-  font-weight: 600;
-  color: var(--text-primary);
-  margin: 36px 0 14px;
-  line-height: 1.35;
-  letter-spacing: -0.01em;
-  scroll-margin-top: calc(var(--header-height) + 16px);
+  font-size: 21px;
+  color: var(--brand-primary-dark);
+  margin: 32px 0 14px;
+  line-height: 1.45;
 }
-
+.post-content .accent,
+.post-content blockquote {
+  padding: 16px 22px;
+  margin: 26px 0;
+  border-top: 2px solid var(--brand-primary);
+  background: #eaf2fa;
+}
+.post-content li > p {
+  margin: 6px 0;
+}
+.post-content li::marker {
+  color: var(--brand-primary);
+}
+.post-content .drop::first-letter,
+.post-content .lead::first-letter {
+  float: left;
+  font: bold 3.6em/1 var(--journal-serif);
+  color: var(--brand-primary-dark);
+  padding-right: 0.14em;
+}
 .post-content h4 {
   font-size: 17px;
   font-weight: 600;
-  color: var(--text-primary);
+  color: var(--brand-primary-dark);
   margin: 28px 0 10px;
   scroll-margin-top: calc(var(--header-height) + 16px);
 }
@@ -89,7 +81,7 @@
 
 .post-content strong {
   font-weight: 600;
-  color: var(--text-primary);
+  color: var(--brand-primary-dark);
 }
 
 .post-content em {
@@ -112,6 +104,7 @@
   padding: 18px 22px;
   border-radius: 6px;
   overflow-x: auto;
+  max-width: 100%;
   font-size: 13.5px;
   line-height: 1.65;
   margin: 24px 0;
@@ -125,29 +118,21 @@
   font-size: inherit;
 }
 
-.post-content blockquote {
-  /* 引用块：左侧蓝色细竖条 + 浅灰底 */
-  border-left: 3px solid var(--brand-primary);
-  padding: 10px 18px;
-  margin: 24px 0;
-  color: var(--text-secondary);
-  background: var(--surface-soft);
-  border-radius: 0 4px 4px 0;
-}
-
 .post-content blockquote p {
   margin: 4px 0;
 }
 
 .post-content img {
   max-width: 100%;
-  border-radius: 4px;
   margin: 28px auto;
   display: block;
 }
 
 .post-content table {
+  display: block;
   width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
   border-collapse: collapse;
   margin: 24px 0;
   font-size: 14px;
@@ -171,20 +156,28 @@
   margin: 40px 0;
 }
 
-/* 文章内首段 lead 文本 */
-.post-content p.lead {
-  font-size: 17px;
-  color: var(--text-secondary);
-  margin-bottom: 28px;
-}
-
 /* 移动端 */
 @media (max-width: 768px) {
   .post-content {
-    font-size: 15px;
+    font-size: 16px;
   }
-  .post-content h1 { font-size: 26px; }
-  .post-content h2 { font-size: 22px; margin: 40px 0 16px; }
-  .post-content h3 { font-size: 18px; margin: 28px 0 10px; }
-  .post-content pre { font-size: 13px; padding: 14px 16px; }
+  .post-content .accent,
+  .post-content blockquote {
+    padding: 14px 16px;
+  }
+  .post-content .number {
+    margin-right: -0.48em;
+  }
+  .post-content h2 {
+    font-size: 21px;
+    margin: 40px 0 16px;
+  }
+  .post-content h3 {
+    font-size: 18px;
+    margin: 28px 0 10px;
+  }
+  .post-content pre {
+    font-size: 13px;
+    padding: 14px 16px;
+  }
 }

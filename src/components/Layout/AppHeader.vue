@@ -1,169 +1,100 @@
 <template>
-  <nav>
-    <div class="nav-container brand-container">
-      <span class="brand">Welcome to my website!</span>
-    </div>
-    <div class="nav-container tabs-container">
-      <ul class="nav nav-pills">
-        <li role="presentation">
-          <router-link to="/" :class="{ active: route.path === '/' }">
-            Home
-          </router-link>
-        </li>
-        <li role="presentation">
-          <router-link to="/biography" :class="{ active: route.path === '/biography' }">
-            Resume
-          </router-link>
-        </li>
-        <li role="presentation">
-          <router-link to="/project" :class="{ active: route.path === '/project' }">
-            Projects
-          </router-link>
-        </li>
-        <li role="presentation">
-          <router-link to="/blog" :class="{ active: route.path === '/blog' }">
-            Blogs
-          </router-link>
-        </li>
-        <li role="presentation">
-          <router-link to="/album" :class="{ active: route.path === '/album' }">
-            Album
-          </router-link>
-        </li>
-      </ul>
-    </div>
-    <div class="nav-spacer" aria-hidden="true"></div>
-  </nav>
+  <header class="journal-header">
+    <router-link class="journal-brand" :to="isActive('/blog') ? '/blog' : '/'">
+      <span>Blue</span>{{ isActive('/blog') ? 'AI应用思考笔记' : '个人网站' }}
+    </router-link>
+    <nav aria-label="Main navigation" class="tabs-container">
+      <router-link
+        v-for="item in navigation"
+        :key="item.path"
+        :to="item.path"
+        :class="{ active: isActive(item.path) }"
+        :aria-current="isActive(item.path) ? 'page' : undefined"
+        >{{ item.label }}</router-link
+      >
+    </nav>
+  </header>
 </template>
 
 <script setup lang="ts">
 import { useRoute } from 'vue-router'
 
 const route = useRoute()
+const navigation = [
+  { path: '/', label: 'Home' },
+  { path: '/biography', label: 'Resume' },
+  { path: '/project', label: 'Projects' },
+  { path: '/blog', label: 'Blogs' },
+  { path: '/album', label: 'Album' },
+]
+const isActive = (path: string) =>
+  path === '/' ? route.path === '/' : route.path === path || route.path.startsWith(path + '/')
 </script>
 
 <style scoped>
-nav {
-  width: 100%;
-  height: fit-content;
-  background-color: white;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  padding: 10px clamp(16px, 4vw, 48px);
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-}
-
-.nav-container {
-  height: fit-content;
-  margin: 0;
-  min-width: 0;
-}
-
-.brand-container {
-  justify-self: center;
-  text-align: center;
-  width: 100%;
-}
-
-.tabs-container {
-  grid-column: 2;
-  justify-self: center;
-}
-
-.nav-spacer {
-  grid-column: 3;
-}
-
-.brand {
-  font-family: 'Pacifico', cursive;
-  font-size: 1.5em;
-  white-space: nowrap;
-}
-
-.nav.nav-pills {
-  align-self: center;
+.journal-header {
   display: flex;
-  justify-content: center;
-  font-size: 1.5em;
-  flex-wrap: wrap;
-  gap: 8px 16px;
+  align-items: center;
+  justify-content: space-between;
+  width: min(var(--journal-width), 100% - 2 * var(--page-gutter));
+  margin: 0 auto;
+  padding: 18px 0;
+  background: transparent;
+  border-bottom: 2px solid var(--text-primary);
 }
-
-.nav.nav-pills li {
-  list-style: none;
-  margin: 0;
+.journal-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--text-primary);
+  font: bold 20px var(--journal-serif);
+  letter-spacing: 0.045em;
 }
-
-.nav.nav-pills a {
-  text-decoration: none;
-  padding: 8px 16px;
-  border-radius: 4px;
-  color: #333;
-  white-space: nowrap;
+.journal-brand span {
+  font:
+    34px/1.45 Pacifico,
+    cursive;
+  color: var(--brand-primary);
+  letter-spacing: 0;
 }
-
-.nav.nav-pills a.active {
-  background-color: #007bff;
-  color: white;
+.journal-header .tabs-container {
+  display: flex;
+  gap: clamp(18px, 3vw, 42px);
 }
-
-.nav.nav-pills a:hover {
-  background-color: #70b2f8;
-  color: white;
+.journal-header .tabs-container a {
+  display: grid;
+  place-items: center;
+  font-weight: 500;
+  min-height: 36px;
+  border-radius: 0;
+  color: var(--text-primary);
+  border-bottom: 2px solid transparent;
+  background: none;
 }
-
-/* 移动端响应式设计 */
-@media (max-width: 900px) {
-  nav {
-    grid-template-columns: 1fr;
-    gap: 10px;
-    padding: 15px 12px;
-  }
-
-  .brand-container,
-  .tabs-container,
-  .nav-spacer {
-    grid-column: 1;
-    justify-self: center;
-  }
-  
-  .brand {
-    font-size: 1.2em;
-    text-align: center;
-  }
-  
-  .nav.nav-pills {
-    font-size: 1.2em;
-    justify-content: center;
-  }
-  
-  .nav.nav-pills li {
-    margin: 3px 8px;
-  }
-  
-  .nav.nav-pills a {
-    padding: 6px 12px;
-    font-size: 0.9em;
-  }
+.journal-header .tabs-container :is(.active, a:hover) {
+  color: var(--brand-primary);
+  border-color: currentColor;
 }
-
-@media (max-width: 480px) {
-  .brand {
-    font-size: 1em;
+@media (max-width: 760px) {
+  .journal-header {
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 0 6px;
   }
-  
-  .nav.nav-pills {
-    font-size: 1em;
+  .journal-brand {
+    font-size: 18px;
   }
-  
-  .nav.nav-pills li {
-    margin: 2px 5px;
+  .journal-brand span {
+    font-size: 28px;
   }
-  
-  .nav.nav-pills a {
-    padding: 5px 10px;
-    font-size: 0.8em;
+  .journal-header .tabs-container {
+    width: 100%;
+    justify-content: space-between;
+    gap: 5px;
+  }
+  .journal-header .tabs-container a {
+    flex: none;
+    font-size: 14px;
   }
 }
 </style>

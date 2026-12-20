@@ -24,7 +24,9 @@ const htmlModules = import.meta.glob<string>('../blogs/**/*.html', {
 })
 
 export function useBlogPost(categoryId: Ref<string>, postId: Ref<string>) {
-  const postMeta = ref(posts.find((p) => p.categoryId === categoryId.value && p.id === postId.value) ?? null)
+  const postMeta = ref(
+    posts.find((p) => p.categoryId === categoryId.value && p.id === postId.value) ?? null,
+  )
   const bodyHtml = ref<string>('')
   const toc = ref<TocItem[]>([])
   const loading = ref(true)
@@ -49,9 +51,7 @@ export function useBlogPost(categoryId: Ref<string>, postId: Ref<string>) {
     toc.value = []
 
     try {
-      const meta = posts.find(
-        (p) => p.categoryId === categoryId.value && p.id === postId.value,
-      )
+      const meta = posts.find((p) => p.categoryId === categoryId.value && p.id === postId.value)
       if (!meta) {
         error.value = `未找到博客：${categoryId.value}/${postId.value}`
         postMeta.value = null
@@ -71,20 +71,32 @@ export function useBlogPost(categoryId: Ref<string>, postId: Ref<string>) {
       // 提取 body 内容，剥离 script（防 XSS，style 不会被提取因为它在 head）
       const body = doc.body
       body.querySelectorAll('script').forEach((n) => n.remove())
+      // 旧稿保留原始文件与锚点，只在网站显示层统一章号。
+      const numbers = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十']
+      body.querySelectorAll('h2').forEach((heading) => {
+        const first = heading.firstChild
+        if (first?.nodeType !== Node.TEXT_NODE) return
+        const prefix = first.textContent?.match(/^([一二三四五六七八九十])、\s*/)
+        if (!prefix) return
+        const number = doc.createElement('span')
+        number.className = 'number'
+        number.textContent = String(numbers.indexOf(prefix[1]!) + 1).padStart(2, '0')
+        first.textContent = '　' + first.textContent!.slice(prefix[0].length)
+        heading.prepend(number)
+      })
       bodyHtml.value = body.innerHTML
 
       // 扫描带 id 的 h1/h2/h3 构造 TOC
-      toc.value = Array.from(
-        body.querySelectorAll<HTMLElement>('h1[id], h2[id], h3[id]'),
-      ).map((el) => ({
-        id: el.id,
-        text: (el.textContent ?? '').trim(),
-        level: parseInt(el.tagName.charAt(1), 10) as 1 | 2 | 3,
-      }))
+      toc.value = Array.from(body.querySelectorAll<HTMLElement>('h1[id], h2[id], h3[id]')).map(
+        (el) => ({
+          id: el.id,
+          text: (el.textContent ?? '').trim(),
+          level: parseInt(el.tagName.charAt(1), 10) as 1 | 2 | 3,
+        }),
+      )
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e)
       error.value = `加载博客失败：${msg}`
-      // eslint-disable-next-line no-console
       console.error('[useBlogPost]', e)
     } finally {
       loading.value = false

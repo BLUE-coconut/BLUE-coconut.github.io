@@ -19,6 +19,7 @@ export const posts: BlogPost[] = [
   // ========== AI 应用干货 ==========
   {
     id: 'claude-code-tips',
+    illustration: 0,
     categoryId: 'ai-app',
     title: 'Claude Code 高阶实用技巧',
     description: '/rewind、/rename、/statusline、/compact、/stats 等 6 个让 Claude Code 日常体验明显提升的高阶技巧。',
@@ -30,6 +31,7 @@ export const posts: BlogPost[] = [
   },
   {
     id: 'agent-team',
+    illustration: 3,
     categoryId: 'ai-app',
     title: 'Agent Team 使用实录',
     description: 'OpenClaw SubAgent、Claude Agent Team、claude-code-bridge 三种多 Agent 协作方案实操对比。',
@@ -42,7 +44,22 @@ export const posts: BlogPost[] = [
 
   // ========== LLM & Agent ==========
   {
+    id: 'skydive',
+    categoryId: 'llm-agent',
+    column: 'Human-AI Interaction',
+    issue: '01',
+    title: '从自主执行到实时协作，Skydive 改变了什么？',
+    highlight: 'Skydive',
+    description: '我整理一批资料时，可以把任务交给 Agent，等它做完再检查。可要是我正填着一份表，只想让它帮忙补几项，就得看着它填到哪儿，才能接着往下做。',
+    coverImage: '/images/blog/skydive/cover.webp',
+    updateTime: '2026-12-20',
+    readTime: '8 min',
+    tags: ['Skydive', 'GUI Agent', '人机交互'],
+    htmlPath: './llm-agent/skydive.html',
+  },
+  {
     id: 'rag-concepts',
+    illustration: 7,
     categoryId: 'llm-agent',
     title: 'RAG 基本概念',
     description: 'RAG 理论、数据爬取与预处理、向量存储与检索、RAG 链构造与测试优化的完整笔记。',
@@ -54,6 +71,7 @@ export const posts: BlogPost[] = [
   },
   {
     id: 'mcp-cli-skill-plugin',
+    illustration: 2,
     categoryId: 'llm-agent',
     title: 'MCP & CLI & Skill & Plugin 概念原理辨析',
     description: 'Claude Code 能力组合的四种机制：MCP、CLI、Skill、Plugin 的概念、原理与对比。',
@@ -65,6 +83,7 @@ export const posts: BlogPost[] = [
   },
   {
     id: 'kv-cache',
+    illustration: 1,
     categoryId: 'llm-agent',
     title: '缓存命中率 & KV Cache',
     description: 'KV Cache（机制层）、Prefix Cache（工程层）、缓存命中率（指标层）三个层次的概念辨析。',
@@ -76,6 +95,7 @@ export const posts: BlogPost[] = [
   },
   {
     id: 'harness-intro',
+    illustration: 4,
     categoryId: 'llm-agent',
     title: 'Harness 导论：从 LLM 到 Agent Harness',
     description: '从 Prompt Engineering 到 Context Engineering 再到 Harness Engineering 的方法论演进。',
@@ -89,6 +109,7 @@ export const posts: BlogPost[] = [
   // ========== 强化学习 ==========
   {
     id: 'rl-basics',
+    illustration: 6,
     categoryId: 'rl',
     title: '强化学习基础概念与分类',
     description: '强化学习定义、智能体要素、与监督学习的区别，以及 Model-Free / On-Policy / Policy-Based 等分类。',
@@ -100,6 +121,7 @@ export const posts: BlogPost[] = [
   },
   {
     id: 'markov-process',
+    illustration: 5,
     categoryId: 'rl',
     title: '马尔可夫过程',
     description: '从马尔可夫性到马尔可夫链、奖励过程，再到马尔可夫决策过程（MDP）的完整数学框架。',
@@ -113,6 +135,7 @@ export const posts: BlogPost[] = [
   // ========== 各类开发&计算机基础 ==========
   {
     id: 'dart',
+    illustration: 9,
     categoryId: 'dev-basics',
     title: 'Dart 语言核心要点',
     description: 'Dart 变量定义（var / dynamic / final / const）、异步编程（Future / async / await）的核心要点。',
@@ -124,6 +147,7 @@ export const posts: BlogPost[] = [
   },
   {
     id: 'flutter',
+    illustration: 8,
     categoryId: 'dev-basics',
     title: 'Flutter 跨平台开发笔记',
     description: 'Widget 四棵树、状态管理、路由管理、Key 原理、Provider 状态共享等 Flutter 核心模块。',
@@ -135,6 +159,7 @@ export const posts: BlogPost[] = [
   },
   {
     id: 'unity-xr',
+    illustration: 10,
     categoryId: 'dev-basics',
     title: 'Unity XR 开发笔记',
     description: 'XRI（XR Interaction Toolkit）、Input System、物理模拟的 Unity XR 开发核心模块笔记。',
@@ -148,6 +173,7 @@ export const posts: BlogPost[] = [
   // ========== 英语学习 ==========
   {
     id: 'ielts',
+    illustration: 11,
     categoryId: 'english',
     title: '雅思备考经验分享',
     description: '听力、阅读、写作、口语四科的备考方法与应试技巧总结。',
@@ -163,6 +189,10 @@ export const posts: BlogPost[] = [
 
 export function getCategory(categoryId: string) {
   return categories.find((c) => c.id === categoryId)
+}
+
+export function getColumn(post: BlogPost) {
+  return post.column ?? getCategory(post.categoryId)?.name
 }
 
 export function getPost(categoryId: string, postId: string) {
