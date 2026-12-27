@@ -181,3 +181,54 @@
     padding: 14px 16px;
   }
 }
+
+/* 博客图文组合、快捷键和可复制的 Markdown 示例 */
+.post-content .inset {
+  display: flex;
+  align-items: center;
+  gap: 4%;
+  margin: 22px 0;
+}
+.post-content .inset .copy-side {
+  flex: 1;
+  min-width: 0;
+}
+.post-content .inset .media-side {
+  width: 38%;
+  max-width: 260px;
+}
+.post-content .inset p,
+.post-content .inset img {
+  margin: 0;
+}
+.post-content .inset p + p {
+  margin-top: 16px;
+}
+.post-content:has(.inset) img {
+  height: auto;
+}
+.post-content:has(.inset) pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.post-content:has(.inset) p code {
+  white-space: nowrap;
+  padding: 1px 3px;
+}
+.post-content:has(.inset) td:first-child {
+  white-space: nowrap;
+  font-weight: 600;
+}
+.post-content .note em {
+  font-style: normal;
+  color: #516579;
+  font-size: 0.9em;
+}
+.post-content .inset[data-inset='26'] .media-side {
+  width: 43%;
+  max-width: 185px;
+}
+
+.post-content:has(.inset) p:has(+ table) strong {
+  color: inherit;
+}

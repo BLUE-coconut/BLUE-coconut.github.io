@@ -18,6 +18,20 @@ import { categories } from './categories'
 export const posts: BlogPost[] = [
   // ========== AI 应用干货 ==========
   {
+    id: 'codex-tips',
+    categoryId: 'ai-app',
+    column: 'AI Workflows',
+    issue: '02',
+    title: '长周期项目中的8个codex实用技巧',
+    highlight: 'codex',
+    description: '这篇文章分享我在这类项目里常用的 8 个 Codex 技巧，从项目文件的整理、方案讨论和会话管理，讲到怎么把汇报 PPT 的制作流程写成 Skill，以及最近在用的 Demo 剪辑和配音方法。',
+    coverImage: '/images/blog/codex-tips/cover.webp',
+    updateTime: '2026-12-27',
+    readTime: '12 min',
+    tags: ['Codex', '工作流', 'Skill'],
+    htmlPath: './ai-app/codex-tips.html',
+  },
+  {
     id: 'claude-code-tips',
     illustration: 0,
     categoryId: 'ai-app',

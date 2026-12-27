@@ -2,7 +2,9 @@
   <h1 class="journal-title">
     <template v-if="post.highlight && parts.length === 2"
       ><span>{{ parts[0] }}</span
-      ><em>{{ post.highlight }}</em
+      ><em :class="{ 'before-han': /^\p{Script=Han}/u.test(parts[1] ?? '') }">{{
+        post.highlight
+      }}</em
       >{{ parts[1] }}</template
     >
     <template v-else>{{ post.title }}</template>
@@ -34,6 +36,9 @@ const parts = computed(() => props.post.title.split(props.post.highlight ?? ''))
   font-size: 1.32em;
   line-height: 1.24;
   letter-spacing: -0.035em;
+}
+.journal-title em.before-han {
+  margin-inline-end: 0.1em;
 }
 @media (max-width: 600px) {
   .journal-title {
