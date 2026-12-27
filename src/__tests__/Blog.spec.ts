@@ -22,6 +22,35 @@ describe('博客稿件', () => {
     }
   })
 
+  it('Codex 正文和目录保留中文章号，仅八条技巧使用数字编号', () => {
+    const scope = effectScope()
+    try {
+      const article = scope.run(() => useBlogPost(ref('ai-app'), ref('codex-tips')))!
+      const doc = new DOMParser().parseFromString(article.bodyHtml.value, 'text/html')
+      expect(Array.from(doc.querySelectorAll('h2'), (h) => h.textContent?.slice(0, 2))).toEqual([
+        '一、',
+        '二、',
+        '三、',
+        '四、',
+      ])
+      expect(Array.from(doc.querySelectorAll('h3 .number'), (n) => n.textContent)).toEqual([
+        '01',
+        '02',
+        '03',
+        '04',
+        '05',
+        '06',
+        '07',
+        '08',
+      ])
+      expect(article.toc.value.map((item) => item.text)).toEqual(
+        Array.from(doc.querySelectorAll('h2,h3'), (h) => h.textContent?.trim()),
+      )
+    } finally {
+      scope.stop()
+    }
+  })
+
   it('Skydive 的栏目独立于站点分类，保留三张原图和三级标题结构', () => {
     const scope = effectScope()
     try {

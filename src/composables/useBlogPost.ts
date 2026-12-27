@@ -71,19 +71,21 @@ export function useBlogPost(categoryId: Ref<string>, postId: Ref<string>) {
       // 提取 body 内容，剥离 script（防 XSS，style 不会被提取因为它在 head）
       const body = doc.body
       body.querySelectorAll('script').forEach((n) => n.remove())
-      // 旧稿保留原始文件与锚点，只在网站显示层统一章号。
-      const numbers = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十']
-      body.querySelectorAll('h2').forEach((heading) => {
-        const first = heading.firstChild
-        if (first?.nodeType !== Node.TEXT_NODE) return
-        const prefix = first.textContent?.match(/^([一二三四五六七八九十])、\s*/)
-        if (!prefix) return
-        const number = doc.createElement('span')
-        number.className = 'number'
-        number.textContent = String(numbers.indexOf(prefix[1]!) + 1).padStart(2, '0')
-        first.textContent = '　' + first.textContent!.slice(prefix[0].length)
-        heading.prepend(number)
-      })
+      // 小节已使用数字编号时保留中文章号，让正文和目录的两级编号有区别。
+      if (!body.querySelector('h3 .number')) {
+        const numbers = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十']
+        body.querySelectorAll('h2').forEach((heading) => {
+          const first = heading.firstChild
+          if (first?.nodeType !== Node.TEXT_NODE) return
+          const prefix = first.textContent?.match(/^([一二三四五六七八九十])、\s*/)
+          if (!prefix) return
+          const number = doc.createElement('span')
+          number.className = 'number'
+          number.textContent = String(numbers.indexOf(prefix[1]!) + 1).padStart(2, '0')
+          first.textContent = '　' + first.textContent!.slice(prefix[0].length)
+          heading.prepend(number)
+        })
+      }
       bodyHtml.value = body.innerHTML
 
       // 扫描带 id 的 h1/h2/h3 构造 TOC

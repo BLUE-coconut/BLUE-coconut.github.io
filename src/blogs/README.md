@@ -39,7 +39,7 @@
 </html>
 ```
 
-- 每个 `h2` 和 `h3` 使用唯一的英文数字锚点，可带连字符。旧稿中的“一、”等章号在渲染时转换，已有链接继续使用原锚点。
+- 每个 `h2` 和 `h3` 使用唯一的英文数字锚点，可带连字符。小节已用 `h3 .number` 编号时，正文和目录保留“一、”等中文章号。其他稿件沿用原有的数字章号转换规则。已有链接继续使用原锚点。
 - `useBlogPost.ts` 读取受信任的本地 HTML 并提取正文与目录。不要写脚本、事件属性、Vue 表达式或正文内的样式表。
 - 站点只读取 `body`。旧文的 `head` 样式仅供独立打开旧文件时使用。独立分享请使用发布工作流导出的 `网站.html`。
 - 刊头位于 `src/components/Layout/AppHeader.vue`。博客纸色、字体和栏目标签在 `src/styles/blog.css`，正文在 `src/blogs/styles/content.css`。列表、标题和文章布局在 `src/views/blog/` 及其 `components/` 中。
